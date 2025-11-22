@@ -60,6 +60,9 @@ function App() {
                 <Route path="/apply" element={
           <ProtectedRoute><Apply /></ProtectedRoute>
         }/>
+                        <Route path="/advisor" element={
+          <ProtectedRoute><AdvisorPortal /></ProtectedRoute>
+        }/>
       </Routes>
     </Router>
   );
