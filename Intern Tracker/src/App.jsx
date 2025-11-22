@@ -15,25 +15,29 @@ import StudentDetails from "./Pages/StudentDetails";
 import Login from "./Pages/Login";
 import Signup from "./Pages/Signup";
 
+import ProtectedRoute from "./components/ProtectedRoute"; // <-- IMPORT
+
 function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/students" element={<Students />} />
-        <Route path="/companies" element={<Companies />} />
-        <Route path="/internships" element={<Internships />} />
-        <Route path="/employer" element={<EmployerPortal />} />
-        <Route path="/advisor" element={<AdvisorPortal />} />
-        <Route path="/profile" element={<MyProfile />} />
-        <Route path="/notifications" element={<Notifications />} />
-        <Route path="/apply" element={<Apply />} />
-        <Route path="/viewer" element={<PdfViewer />} />
-        <Route path="/student-details" element={<StudentDetails />} />
+        {/* Public Routes */}
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
-        {/* Add more pages here */}
+
+        {/* Protected Routes */}
+        <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/students" element={<ProtectedRoute><Students /></ProtectedRoute>} />
+        <Route path="/companies" element={<ProtectedRoute><Companies /></ProtectedRoute>} />
+        <Route path="/internships" element={<ProtectedRoute><Internships /></ProtectedRoute>} />
+        <Route path="/employer" element={<ProtectedRoute><EmployerPortal /></ProtectedRoute>} />
+        <Route path="/advisor" element={<ProtectedRoute><AdvisorPortal /></ProtectedRoute>} />
+        <Route path="/profile" element={<ProtectedRoute><MyProfile /></ProtectedRoute>} />
+        <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+        <Route path="/apply" element={<ProtectedRoute><Apply /></ProtectedRoute>} />
+        <Route path="/viewer" element={<ProtectedRoute><PdfViewer /></ProtectedRoute>} />
+        <Route path="/student-details" element={<ProtectedRoute><StudentDetails /></ProtectedRoute>} />
       </Routes>
     </Router>
   );

@@ -6,23 +6,27 @@ export default function Signup() {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
 
   const handleSubmit = async () => {
-    const res = await fetch("http://localhost:5000/auth/signup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-      credentials: "include"
-    });
-  
-    const data = await res.json();
-    if (data.success) {
-      alert("Registered Successfully ✔");
-      navigate("/login");
-    } else {
-      alert(data.message);
+    try {
+      const res = await fetch("https://interntrack-server-sptb.onrender.com/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+        credentials: "include"
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        alert("Registered Successfully ✔");
+        navigate("/login");
+      } else {
+        alert(data.message || "Signup failed");
+      }
+    } catch (err) {
+      alert("Server not reachable. Try again later.");
+      console.error(err);
     }
   };
-  
-  
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-200 p-6">

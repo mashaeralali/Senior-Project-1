@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 export default function Login() {
@@ -8,25 +7,27 @@ export default function Login() {
   const [password, setPassword] = useState("");
 
   const handleLogin = async () => {
-    const res = await fetch("http://localhost:5000/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-      credentials: "include"
-    });
-  
-    const data = await res.json();
-    if (data.success) {
-      alert("Login successful");
-      navigate("/dashboard");
-    } else {
-      alert(data.message);
-    }
-  };
-  
+    try {
+      const res = await fetch("https://interntrack-server-sptb.onrender.com/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+        credentials: "include"
+      });
 
-  const handleGoogleLogin = () => {
-    window.location.href = "http://localhost/interntrack-backend/google-login.php";
+      const data = await res.json();
+      console.log("Response Data:", data);
+
+      if (data.success) {
+        alert("Login successful ✔");
+        navigate("/dashboard");
+      } else {
+        alert(data.message || "Invalid Credentials");
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Server unreachable. Try again later.");
+    }
   };
 
   return (
@@ -57,10 +58,10 @@ export default function Login() {
         </button>
 
         <button
-          onClick={handleGoogleLogin}
-          className="w-full bg-red-600 text-white py-3 rounded-lg font-semibold"
+          className="w-full bg-red-600 text-white py-3 rounded-lg font-semibold opacity-50 cursor-not-allowed"
+          disabled
         >
-          Sign in with Google
+          Sign in with Google (Coming Soon)
         </button>
 
         <p className="text-center text-sm">

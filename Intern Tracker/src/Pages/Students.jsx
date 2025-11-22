@@ -167,39 +167,35 @@ export default function Students() {
 
         {/* Students grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-  {filteredStudents.map((s, i) => (
-    <div
-      key={i}
-      onClick={() => navigate("/student-details", { state: { student: s } })}
-      className="bg-white p-6 rounded-xl border shadow-sm space-y-3 cursor-pointer hover:shadow-lg transition"
-    >
-      <h3 className="text-lg font-semibold">{s.name}</h3>
-      <p className="text-sm text-gray-600">ID: {s.id}</p>
-      <StatusBadge status={s.status} />
+          {filteredStudents.map((s, i) => (
+            <div key={i} className="bg-white p-6 rounded-xl border shadow-sm space-y-3">
+              <h3 className="text-lg font-semibold">{s.name}</h3>
+              <p className="text-sm text-gray-600">ID: {s.id}</p>
+              <StatusBadge status={s.status} />
 
-      <p className="flex items-center gap-2 text-sm"><Mail size={16} /> {s.email}</p>
-      <p className="flex items-center gap-2 text-sm"><Phone size={16} /> {s.phone}</p>
-      <p className="flex items-center gap-2 text-sm"><Star size={16} /> GPA: {s.gpa}</p>
+              <p className="flex items-center gap-2 text-sm"><Mail size={16} /> {s.email}</p>
+              <p className="flex items-center gap-2 text-sm"><Phone size={16} /> {s.phone}</p>
+              <p className="flex items-center gap-2 text-sm"><Star size={16} /> GPA: {s.gpa}</p>
 
-      <div className="flex gap-3 pt-2">
-        <button
-          className="flex items-center gap-2 text-green-700 border border-green-400 px-3 py-2 rounded-lg text-sm font-semibold"
-          onClick={(e) => { e.stopPropagation(); navigate("/viewer", { state: { pdfUrl: "/sampleResume.pdf" } }) }}
-        >
-          <ExternalLink size={16} /> View Resume
-        </button>
+              <div className="flex gap-3 pt-2">
+              <button
+              className="flex items-center gap-2 text-green-700 border border-green-400 px-3 py-2 rounded-lg text-sm font-semibold"
+              onClick={() => navigate("/viewer", { state: { pdfUrl: "/sampleResume.pdf" } })}
+          >
+              <ExternalLink size={16} /> View Resume
+              </button>
 
-        <button
-          className="flex items-center gap-2 text-gray-700 border px-3 py-2 rounded-lg text-sm"
-          onClick={(e) => { e.stopPropagation(); handleDownload("/sampleResume.pdf") }}
-        >
-          <FileDown size={16} /> Export CV
-        </button>
-      </div>
-    </div>
-  ))}
-</div>
+              <button
+               className="flex items-center gap-2 text-gray-700 border px-3 py-2 rounded-lg text-sm"
+               onClick={() => handleDownload("/sampleResume.pdf")}
+              >
+              <FileDown size={16} /> Export CV
+              </button>
 
+              </div>
+            </div>
+          ))}
+        </div>
       </main>
     </div>
   );
