@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import Sidebar from "../components/Sidebar";
-import { Building2, Upload } from "lucide-react";
-import axios from "axios";
+import { Building2 } from "lucide-react";
 
 export default function EmployerProfile() {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -17,39 +16,29 @@ export default function EmployerProfile() {
     address: "",
   });
 
-  const [logo, setLogo] = useState(null);
-  const [logoUploaded, setLogoUploaded] = useState(false);
-
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const uploadLogo = async () => {
-    if (!logo) return alert("Choose a logo first");
-
-    const data = new FormData();
-    data.append("logo", logo);
-    data.append("employerId", formData.employerId);
-
-    try {
-      await axios.post("http://localhost:8080/api/employer/uploadLogo", data, {
-        headers: { "Content-Type": "multipart/form-data" }
-      });
-      setLogoUploaded(true);
-      alert("Company logo uploaded!");
-    } catch (error) {
-      console.error(error);
-      alert("Upload failed");
-    }
-  };
-
+  // ⭐ SAVE PROFILE USING FETCH
   const saveProfile = async () => {
     try {
-      await axios.post("http://localhost:8080/api/employer/save", formData);
-      alert("Profile saved successfully!");
+      const res = await fetch("https://interntrack-server-sptb.onrender.com/api/employer/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        alert("Profile saved successfully!");
+      } else {
+        alert(data.message || "Error saving profile");
+      }
     } catch (error) {
       console.error(error);
-      alert("Error saving profile");
+      alert("Server unreachable");
     }
   };
 
@@ -66,7 +55,6 @@ export default function EmployerProfile() {
         <div className="bg-white p-8 rounded-xl border shadow-sm max-w-5xl mx-auto">
           <h2 className="text-xl font-bold mb-6">Company Information</h2>
 
-          {/* Form Inputs */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
             <Input label="Company Name *" name="companyName" onChange={handleChange} />
@@ -78,29 +66,11 @@ export default function EmployerProfile() {
             <Input label="Industry *" name="industry" onChange={handleChange} />
             <Input label="Company Size" name="companySize" onChange={handleChange} />
             <Input label="Address" name="address" onChange={handleChange} />
-
-          </div>
-
-          {/* Logo Upload */}
-          <div className="mt-8">
-            <h2 className="text-lg font-semibold mb-2">Company Logo</h2>
-
-            <input type="file" onChange={(e) => setLogo(e.target.files[0])} />
-            <button
-              onClick={uploadLogo}
-              className="mt-3 bg-green-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"
-            >
-              <Upload size={18} /> Upload Logo
-            </button>
-
-            {logoUploaded && (
-              <p className="text-green-600 text-sm mt-2">Logo uploaded ✔</p>
-            )}
           </div>
 
           <button
             onClick={saveProfile}
-            className="mt-8 bg-green-600 text-white px-6 py-3 rounded-lg font-semibold"
+            className="mt-8 bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700"
           >
             Save Profile
           </button>

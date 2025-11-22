@@ -5,13 +5,14 @@ import Students from "./Pages/Students";
 import Companies from "./Pages/Companies";
 import Internships from "./Pages/Internships";
 import Notifications from "./Pages/Notifications";
-import MyProfile from "./Pages/MyProfile";
+// import MyProfile from "./Pages/MyProfile";
 import Login from "./Pages/Login";
 import Signup from "./Pages/Signup";
 import EmployerPortal from "./Pages/EmployerPortal";
 import AdvisorPortal from "./Pages/AdvisorPortal";
 import PdfViewer from "./Pages/PDFViewer";
 import Apply from "./Pages/Apply";
+import ProfileSelector from "./components/ProfileSelector";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
