@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import axios from "axios";
 import { UserRound, Upload } from "lucide-react";
 import Sidebar from "../components/Sidebar";
 
@@ -23,12 +22,12 @@ export default function MyProfile() {
     status: "Active",
   });
 
-  // Handle form input change
+  // Handle text inputs
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Add skills
+  // Add skill
   const handleAddSkill = () => {
     if (skill.trim() !== "") {
       setSkills([...skills, skill]);
@@ -36,38 +35,56 @@ export default function MyProfile() {
     }
   };
 
-  // Upload CV
+  // Upload Resume using fetch() + FormData
   const handleCvUpload = async () => {
     if (!cvFile) return alert("Please choose a file");
 
-    const formData = new FormData();
-    formData.append("resume", cvFile);
-    formData.append("studentId", user._id);
+    const data = new FormData();
+    data.append("resume", cvFile);
+    data.append("studentId", user._id);
 
     try {
-      const upload = await axios.post(
-        "http://localhost:8080/api/profile/uploadResume",
-        formData,
-        { headers: { "Content-Type": "multipart/form-data" } }
+      const res = await fetch(
+        "https://interntrack-server-sptb.onrender.com/api/profile/uploadResume",
+        {
+          method: "POST",
+          body: data,
+        }
       );
 
-      setCvUploaded(true);
-      alert("Resume uploaded successfully!");
+      const result = await res.json();
+
+      if (result.success) {
+        setCvUploaded(true);
+        alert("Resume uploaded successfully!");
+      } else {
+        alert(result.message || "Upload failed");
+      }
     } catch (err) {
       console.error(err);
       alert("Resume upload failed");
     }
   };
 
-  // Save profile
+  // Save Student Profile using fetch()
   const handleSubmit = async () => {
     try {
-      const response = await axios.post("http://localhost:8080/api/profile/save", {
-        ...formData,
-        skills,
-      });
+      const res = await fetch(
+        "https://interntrack-server-sptb.onrender.com/api/profile/save",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...formData, skills }),
+        }
+      );
 
-      alert("Profile saved successfully!");
+      const data = await res.json();
+
+      if (data.success) {
+        alert("Profile saved successfully!");
+      } else {
+        alert(data.message || "Error saving profile");
+      }
     } catch (error) {
       console.error(error);
       alert("Error saving profile");
@@ -110,7 +127,10 @@ export default function MyProfile() {
                 onChange={(e) => setSkill(e.target.value)}
                 className="border p-3 rounded-lg flex-1"
               />
-              <button onClick={handleAddSkill} className="bg-green-600 text-white px-4 rounded-lg font-semibold">
+              <button
+                onClick={handleAddSkill}
+                className="bg-green-600 text-white px-4 rounded-lg font-semibold"
+              >
                 +
               </button>
             </div>
@@ -134,6 +154,7 @@ export default function MyProfile() {
                 onChange={(e) => setCvFile(e.target.files[0])}
                 className="mb-3"
               />
+
               <button
                 onClick={handleCvUpload}
                 className="mt-2 bg-green-600 text-white px-6 py-2 rounded-lg flex items-center gap-2"
@@ -178,9 +199,15 @@ function Select({ label, name, options, onChange }) {
   return (
     <div>
       <label className="text-sm font-semibold">{label}</label>
-      <select name={name} onChange={onChange} className="border p-3 rounded-lg w-full mt-1">
+      <select
+        name={name}
+        onChange={onChange}
+        className="border p-3 rounded-lg w-full mt-1"
+      >
         <option disabled>Select</option>
-        {options.map((o, i) => <option key={i}>{o}</option>)}
+        {options.map((o, i) => (
+          <option key={i}>{o}</option>
+        ))}
       </select>
     </div>
   );

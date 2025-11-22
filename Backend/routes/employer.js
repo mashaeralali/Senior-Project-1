@@ -17,4 +17,13 @@ router.post("/save", async (req, res) => {
   }
 });
 
+router.get("/:employerId", async (req, res) => {
+    try {
+      const profile = await EmployerProfile.findOne({ employerId: req.params.employerId });
+      res.json({ success: true, profile });
+    } catch (err) {
+      res.status(500).json({ success: false, message: "Error fetching profile" });
+    }
+  });
+
 module.exports = router;
