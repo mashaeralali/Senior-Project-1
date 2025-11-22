@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Sidebar from "../components/Sidebar";
-import { UserRound, Pencil, X, Upload } from "lucide-react";
+import { UserRound, Pencil, X, Upload, ExternalLink } from "lucide-react";
 
 export default function StudentProfile() {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -21,28 +21,30 @@ export default function StudentProfile() {
     year: "",
     gpa: "",
     skills: [],
+    resumeUrl: ""
   });
 
   const [skillInput, setSkillInput] = useState("");
 
-  // LOAD PROFILE ON PAGE LOAD
+  // LOAD PROFILE
   useEffect(() => {
     const loadProfile = async () => {
       try {
         const res = await fetch(
-          `https://interntrack-server-sptb.onrender.com/api/student/${studentId}`
+          `https://interntrack-server-sptb.onrender.com/api/student/profile/${studentId}`
         );
         const data = await res.json();
 
         if (data.success && data.profile) {
           setProfile(data.profile);
           setFormData(data.profile);
-          setResumeUploaded(!!data.profile.resumeFile);
+          setResumeUploaded(!!data.profile.resumeUrl);
         }
       } catch (err) {
         console.error(err);
       }
     };
+
     loadProfile();
   }, [studentId]);
 
@@ -52,16 +54,17 @@ export default function StudentProfile() {
 
   // ADD SKILL
   const addSkill = () => {
-    if (skillInput.trim() !== "") {
-      setFormData({
-        ...formData,
-        skills: [...formData.skills, skillInput],
-      });
-      setSkillInput("");
-    }
+    if (skillInput.trim() === "") return;
+
+    setFormData({
+      ...formData,
+      skills: [...(formData.skills || []), skillInput],
+    });
+
+    setSkillInput("");
   };
 
-  // SAVE PROFILE (FETCH)
+  // SAVE PROFILE
   const saveProfile = async () => {
     try {
       const res = await fetch(
@@ -76,19 +79,17 @@ export default function StudentProfile() {
       const data = await res.json();
 
       if (data.success) {
-        alert("Profile updated!");
         setProfile(formData);
         setEditOpen(false);
       } else {
         alert("Error saving profile");
       }
     } catch (err) {
-      console.error(err);
       alert("Server unreachable");
     }
   };
 
-  // UPLOAD RESUME (FETCH + FORMDATA)
+  // UPLOAD RESUME
   const uploadResume = async () => {
     if (!resumeFile) return alert("Please choose a file");
 
@@ -109,12 +110,16 @@ export default function StudentProfile() {
 
       if (result.success) {
         setResumeUploaded(true);
-        alert("Resume uploaded successfully!");
+        setFormData({ ...formData, resumeUrl: result.url });
+
+        setProfile((prev) => ({
+          ...prev,
+          resumeUrl: result.url,
+        }));
       } else {
         alert(result.message || "Upload failed");
       }
     } catch (err) {
-      console.error(err);
       alert("Resume upload failed");
     }
   };
@@ -151,14 +156,25 @@ export default function StudentProfile() {
             <Row label="Skills" value={(profile.skills || []).join(", ")} />
 
             <h2 className="text-xl font-bold mt-6 mb-2">Resume</h2>
-            {resumeUploaded ? (
-              <p className="text-green-600 font-semibold">Resume uploaded ✔</p>
+
+            {profile.resumeUrl ? (
+              <div>
+                <p className="text-green-600 font-semibold">Resume uploaded ✔</p>
+                <a
+                  href={profile.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 mt-3 bg-blue-600 text-white px-4 py-2 rounded-lg"
+                >
+                  <ExternalLink size={18} /> View Resume
+                </a>
+              </div>
             ) : (
               <p className="text-gray-500">No resume uploaded</p>
             )}
           </div>
         ) : (
-            <StudentForm
+          <StudentForm
             formData={formData}
             handleChange={handleChange}
             saveProfile={saveProfile}
@@ -167,7 +183,7 @@ export default function StudentProfile() {
             addSkill={addSkill}
             uploadResume={uploadResume}
             setResumeFile={setResumeFile}
-            resumeFile={resumeFile}  IS
+            resumeFile={resumeFile}
             resumeUploaded={resumeUploaded}
           />
         )}
@@ -186,17 +202,17 @@ export default function StudentProfile() {
               <h2 className="text-xl font-bold mb-4">Edit Profile</h2>
 
               <StudentForm
-  formData={formData}
-  handleChange={handleChange}
-  saveProfile={saveProfile}
-  skillInput={skillInput}
-  setSkillInput={setSkillInput}
-  addSkill={addSkill}
-  uploadResume={uploadResume}
-  setResumeFile={setResumeFile}
-  resumeFile={resumeFile}   
-  resumeUploaded={resumeUploaded}
-/>
+                formData={formData}
+                handleChange={handleChange}
+                saveProfile={saveProfile}
+                skillInput={skillInput}
+                setSkillInput={setSkillInput}
+                addSkill={addSkill}
+                uploadResume={uploadResume}
+                setResumeFile={setResumeFile}
+                resumeFile={resumeFile}
+                resumeUploaded={resumeUploaded}
+              />
             </div>
           </div>
         )}
@@ -205,6 +221,7 @@ export default function StudentProfile() {
   );
 }
 
+// SIMPLE ROW COMPONENT
 function Row({ label, value }) {
   return (
     <p className="mb-2">
@@ -214,31 +231,29 @@ function Row({ label, value }) {
   );
 }
 
+// FORM COMPONENT
 function StudentForm({
-    formData,
-    handleChange,
-    saveProfile,
-    skillInput,
-    setSkillInput,
-    addSkill,
-    uploadResume,
-    setResumeFile,
-    resumeFile,      
-    resumeUploaded,
-  }) 
-  {
+  formData,
+  handleChange,
+  saveProfile,
+  skillInput,
+  setSkillInput,
+  addSkill,
+  uploadResume,
+  setResumeFile,
+  resumeFile,
+  resumeUploaded,
+}) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-
       <Input label="Full Name *" name="fullName" value={formData.fullName} onChange={handleChange} />
       <Input label="Email *" name="email" value={formData.email} onChange={handleChange} />
       <Input label="Phone *" name="phone" value={formData.phone} onChange={handleChange} />
       <Input label="Department *" name="department" value={formData.department} onChange={handleChange} />
-
       <Input label="Academic Year *" name="year" value={formData.year} onChange={handleChange} />
       <Input label="GPA" name="gpa" value={formData.gpa} onChange={handleChange} />
 
-      {/* Skills */}
+      {/* SKILLS */}
       <div>
         <label className="text-sm font-semibold">Skills</label>
         <div className="flex gap-2 mt-1">
@@ -255,45 +270,47 @@ function StudentForm({
 
         <div className="flex flex-wrap gap-2 mt-2">
           {(formData.skills || []).map((s, i) => (
-            <span key={i} className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">
+            <span key={i} className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs">
               {s}
             </span>
           ))}
         </div>
       </div>
 
-      {/* Resume Upload */}
-      {/* Resume Upload */}
-<div className="mt-4 col-span-2">
-  <label className="text-sm font-semibold">Upload Resume</label>
+      {/* RESUME UPLOAD */}
+      <div className="mt-4 col-span-2">
+        <label className="text-sm font-semibold">Upload Resume</label>
 
-  {/* FILE SELECT */}
-  <label className="mt-2 flex items-center gap-3 border p-3 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
-    <Upload size={18} className="text-green-600" />
-    <span>{resumeFile ? resumeFile.name : "Choose Resume (PDF/DOCX)"}</span>
+        <label className="mt-2 flex items-center gap-3 border p-3 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+          <Upload size={18} className="text-green-600" />
+          <span>{resumeFile ? resumeFile.name : "Choose Resume (PDF/DOCX)"}</span>
 
-    <input
-      type="file"
-      accept=".pdf,.doc,.docx"
-      className="hidden"
-      onChange={(e) => setResumeFile(e.target.files[0])}
-    />
-  </label>
+          <input
+            type="file"
+            accept=".pdf,.doc,.docx"
+            className="hidden"
+            onChange={(e) => setResumeFile(e.target.files[0])}
+          />
+        </label>
 
-  {/* UPLOAD BUTTON */}
-  <button
-    onClick={uploadResume}
-    className="mt-3 bg-green-600 text-white px-6 py-2 rounded-lg"
-  >
-    Upload Resume
-  </button>
+        <button
+          onClick={uploadResume}
+          className="mt-3 bg-green-600 text-white px-6 py-2 rounded-lg"
+        >
+          Upload Resume
+        </button>
 
-  {resumeUploaded && (
-    <p className="text-green-600 text-sm mt-2">
-      Resume uploaded successfully ✔
-    </p>
-  )}
-</div>
+        {resumeUploaded && formData.resumeUrl && (
+          <a
+            href={formData.resumeUrl}
+            target="_blank"
+            className="text-blue-600 underline block mt-2"
+            rel="noopener noreferrer"
+          >
+            View Current Resume
+          </a>
+        )}
+      </div>
 
       <button
         onClick={saveProfile}
@@ -305,6 +322,7 @@ function StudentForm({
   );
 }
 
+// INPUT COMPONENT
 function Input({ label, name, value, onChange }) {
   return (
     <div>

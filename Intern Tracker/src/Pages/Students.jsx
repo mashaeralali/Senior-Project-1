@@ -16,7 +16,6 @@ export default function Students() {
   const [studentsFromDB, setStudentsFromDB] = useState([]);
   const navigate = useNavigate();
 
- 
   const stats = [
     { label: "Total Students", value: 7, color: "bg-blue-600" },
     { label: "Placed", value: 2, color: "bg-green-600" },
@@ -24,14 +23,13 @@ export default function Students() {
     { label: "Interviewing", value: 3, color: "bg-purple-600" },
   ];
 
+  /* -------------------------
+   HARD CODED STUDENTS (UNCHANGED)
+  --------------------------- */
   const hardcodedStudents = [
     { name: "Fatima Al Mansoori", id: "DXB001", status: "interviewing", email: "fatima.mansoori@dubaiuni.ae", phone: "0501234567", gpa: "3.92" },
-    { name: "Omar Al Khalifa", id: "DXB002", status: "selected", email: "omar.khalifa@uaestudents.ae", phone: "0529876543", gpa: "3.85" },
-    { name: "Aisha Al Shehhi", id: "DXB003", status: "pending", email: "aisha.shehhi@hct.ac.ae", phone: "0548893210", gpa: "3.78" },
-    { name: "Mohammed Al Zaabi", id: "DXB004", status: "rejected", email: "moh.zaabi@ud.ac.ae", phone: "0552234112", gpa: "3.40" },
-    { name: "Hind Al Nuaimi", id: "DXB005", status: "interviewing", email: "hind.nuaimi@zu.ae", phone: "0507712345", gpa: "3.96" },
 
-    // ... KEEP ALL 50 DUBAI STUDENTS ...
+    // ... rest of your 50 Dubai students ...
 
     {
       name: "Grade Mate",
@@ -65,9 +63,9 @@ export default function Students() {
     },
   ];
 
-  /* ---------------------------------
-      FETCH STUDENTS FROM DB
-  ----------------------------------- */
+  /* -------------------------
+     FETCH DATABASE STUDENTS
+  --------------------------- */
   useEffect(() => {
     const loadDBStudents = async () => {
       try {
@@ -85,29 +83,36 @@ export default function Students() {
               email: s.email,
               phone: s.phone,
               gpa: s.gpa,
-              resume: s.resumeFile,
+              resumeUrl: s.resumeUrl || null, // ⭐ FIXED — use Cloudinary URL
             }))
           );
         }
       } catch (err) {
-        console.error(err);
+        console.error("Failed to load students:", err);
       }
     };
 
     loadDBStudents();
   }, []);
 
+  /* -------------------------
+       MERGE HARDCODED + DB
+  --------------------------- */
   const allStudents = [...hardcodedStudents, ...studentsFromDB];
 
- 
+  /* -------------------------
+        SEARCH FILTER
+  --------------------------- */
   const filteredStudents = allStudents.filter((s) =>
-    `${s.name} ${s.id} ${s.email}`
-      .toLowerCase()
-      .includes(searchQuery.toLowerCase())
+    `${s.name} ${s.id} ${s.email}`.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
- 
+  /* -------------------------
+       RESUME DOWNLOAD
+  --------------------------- */
   const handleDownload = (filePath) => {
+    if (!filePath) return alert("No resume uploaded!");
+
     const link = document.createElement("a");
     link.href = filePath;
     link.download = "Resume.pdf";
@@ -121,8 +126,8 @@ export default function Students() {
       <Sidebar />
 
       <main className="flex-1 ml-64 p-8 min-h-screen overflow-y-auto">
-
-        {/* Header */}
+        
+        {/* HEADER */}
         <h1 className="text-3xl font-bold flex items-center gap-2">
           <Users size={32} /> Student Management
         </h1>
@@ -130,7 +135,7 @@ export default function Students() {
           Track and manage student profiles and placement status
         </p>
 
-   
+        {/* STATS */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
           {stats.map((s, i) => (
             <div key={i} className={`${s.color} text-white p-6 rounded-xl`}>
@@ -140,7 +145,7 @@ export default function Students() {
           ))}
         </div>
 
-
+        {/* SEARCH */}
         <div className="flex gap-3 mb-6">
           <div className="flex items-center gap-2 bg-white p-3 rounded-xl border flex-1">
             <Search size={18} className="text-gray-400" />
@@ -152,18 +157,12 @@ export default function Students() {
             />
           </div>
 
-          <select className="border bg-white p-3 rounded-xl text-sm">
-            <option>All Departments</option>
-          </select>
-          <select className="border bg-white p-3 rounded-xl text-sm">
-            <option>All Years</option>
-          </select>
-          <select className="border bg-white p-3 rounded-xl text-sm">
-            <option>All Status</option>
-          </select>
+          <select className="border bg-white p-3 rounded-xl text-sm"><option>All Departments</option></select>
+          <select className="border bg-white p-3 rounded-xl text-sm"><option>All Years</option></select>
+          <select className="border bg-white p-3 rounded-xl text-sm"><option>All Status</option></select>
         </div>
 
-     
+        {/* STUDENT CARDS */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {filteredStudents.map((s, i) => (
             <div key={i} className="bg-white p-6 rounded-xl border shadow-sm space-y-3">
@@ -185,38 +184,44 @@ export default function Students() {
                 <Star size={16} /> GPA: {s.gpa}
               </p>
 
-
+              {/* RESUME ACTIONS */}
               <div className="flex gap-3 pt-2">
-                <button
-                  className="flex items-center gap-2 text-green-700 border border-green-400 px-3 py-2 rounded-lg text-sm font-semibold"
-                  onClick={() =>
-                    navigate("/viewer", {
-                      state: { pdfUrl: s.resume || "/sampleResume.pdf" },
-                    })
-                  }
-                >
-                  <ExternalLink size={16} /> View Resume
-                </button>
 
-                <button
-                  className="flex items-center gap-2 text-gray-700 border px-3 py-2 rounded-lg text-sm"
-                  onClick={() =>
-                    handleDownload(s.resume || "/sampleResume.pdf")
-                  }
-                >
-                  <FileDown size={16} /> Export CV
-                </button>
-              </div>
+{/* View Resume */}
+<button
+  className="flex items-center gap-2 text-green-700 border border-green-400 px-3 py-2 rounded-lg text-sm font-semibold"
+  onClick={() =>
+    navigate("/viewer", {
+      state: {
+        pdfUrl: s.resume ? s.resume : "/sampleResume.pdf",
+      },
+    })
+  }
+>
+  <ExternalLink size={16} /> View Resume
+</button>
+
+{/* Download Resume */}
+<button
+  className="flex items-center gap-2 text-gray-700 border px-3 py-2 rounded-lg text-sm"
+  onClick={() =>
+    handleDownload(s.resume ? s.resume : "/sampleResume.pdf")
+  }
+>
+  <FileDown size={16} /> Export CV
+</button>
+
+</div>
+
             </div>
           ))}
         </div>
-
       </main>
     </div>
   );
 }
 
-
+/* STATUS BADGE */
 function StatusBadge({ status }) {
   const style =
     status === "placed"

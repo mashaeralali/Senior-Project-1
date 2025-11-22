@@ -70,12 +70,12 @@ export default function Internships() {
             </p>
           </div>
 
-          <button
+          {/* <button
             className="bg-green-600 text-white px-5 py-3 rounded-lg font-semibold flex items-center gap-2 hover:bg-green-700"
             onClick={() => setShowModal(true)}
           >
             + Add Internship
-          </button>
+          </button> */}
         </div>
 
         {/* STATS */}
