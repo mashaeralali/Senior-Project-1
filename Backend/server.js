@@ -9,10 +9,14 @@ const authRoutes = require("./routes/auth");
 const app = express();
 
 // CORS
-app.use(cors({
-  origin: process.env.CLIENT_URL,
-  credentials: true,
-}));
+app.use(
+    cors({
+      origin: "*",
+      methods: "GET,POST,PUT,DELETE",
+      allowedHeaders: "Content-Type,Authorization",
+    })
+  );
+  
 
 app.use(express.json());
 
