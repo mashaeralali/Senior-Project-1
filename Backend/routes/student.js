@@ -3,14 +3,15 @@ const router = express.Router();
 const multer = require("multer");
 const cloudinary = require("../cloudinary");
 
-// Models
+// Use ONLY StudentProfile model
 const StudentProfile = require("../models/StudentProfile");
-const Student = require("../models/Student");  // <-- Added this (important)
 
 // Multer memory storage
 const upload = multer({ storage: multer.memoryStorage() });
 
-
+/* ------------------------------------------
+   SAVE STUDENT PROFILE (TEXT DATA)
+---------------------------------------------*/
 router.post("/save", async (req, res) => {
   try {
     const profile = await StudentProfile.findOneAndUpdate(
@@ -21,12 +22,14 @@ router.post("/save", async (req, res) => {
 
     res.json({ success: true, message: "Profile saved", profile });
   } catch (err) {
-    console.error(err);
+    console.error("Save Error:", err);
     res.status(500).json({ success: false, message: "Error saving profile" });
   }
 });
 
-
+/* ------------------------------------------
+   UPLOAD RESUME → CLOUDINARY
+---------------------------------------------*/
 router.post("/uploadResume", upload.single("resume"), async (req, res) => {
   try {
     if (!req.file)
@@ -60,27 +63,35 @@ router.post("/uploadResume", upload.single("resume"), async (req, res) => {
   }
 });
 
-
+/* ------------------------------------------
+   GET ONE STUDENT PROFILE
+---------------------------------------------*/
 router.get("/profile/:studentId", async (req, res) => {
   try {
-    const profile = await StudentProfile.findOne({ studentId: req.params.studentId });
+    const profile = await StudentProfile.findOne({
+      studentId: req.params.studentId,
+    });
+
     res.json({ success: true, profile });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: "Error fetching student" });
+    console.error("Fetch Profile Error:", err);
+    res.status(500).json({ success: false, message: "Error fetching profile" });
   }
 });
 
-
+/* ------------------------------------------
+   GET ALL STUDENTS (USED BY STUDENT MANAGEMENT UI)
+---------------------------------------------*/
 router.get("/all", async (req, res) => {
   try {
-    const students = await StudentProfile.find(); 
+    const profiles = await StudentProfile.find(); // <-- ONLY THIS MODEL
+
     res.json({
       success: true,
-      students,
+      students: profiles,
     });
   } catch (err) {
-    console.error("Error loading students:", err);
+    console.error("Fetch All Error:", err);
     res.status(500).json({
       success: false,
       message: "Server error while fetching students.",
