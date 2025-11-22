@@ -11,21 +11,25 @@ export default function Login() {
       const res = await fetch("https://interntrack-server-sptb.onrender.com/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password })
       });
 
       const data = await res.json();
       console.log("Response Data:", data);
 
       if (data.success) {
-        alert("Login successful ✔");
-        navigate("/dashboard");
+        // Store the user
+        localStorage.setItem("user", JSON.stringify(data.user));
+
+        // FORCE REDIRECT
+        console.log("Redirecting to dashboard...");
+        navigate("/dashboard");  
       } else {
         alert(data.message || "Invalid Credentials");
       }
     } catch (error) {
       console.error(error);
-      alert("Server unreachable. Try again later.");
+      alert("Server unreachable");
     }
   };
 
@@ -37,7 +41,6 @@ export default function Login() {
         <input
           className="border p-3 rounded-lg w-full"
           placeholder="Email"
-          value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
 
@@ -45,7 +48,6 @@ export default function Login() {
           className="border p-3 rounded-lg w-full"
           type="password"
           placeholder="Password"
-          value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
 
@@ -55,23 +57,6 @@ export default function Login() {
         >
           Login
         </button>
-
-        <button
-          className="w-full bg-red-600 text-white py-3 rounded-lg font-semibold opacity-50 cursor-not-allowed"
-          disabled
-        >
-          Sign in with Google (Coming Soon)
-        </button>
-
-        <p className="text-center text-sm">
-          Don't have an account?
-          <span
-            className="text-green-600 cursor-pointer"
-            onClick={() => navigate("/signup")}
-          >
-            {" "}Sign Up
-          </span>
-        </p>
       </div>
     </div>
   );

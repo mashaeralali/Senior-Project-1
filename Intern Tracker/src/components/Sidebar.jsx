@@ -10,20 +10,20 @@ import {
   Bell,
   LogOut,
 } from "lucide-react";
-import axios from "axios";
 
 export default function Sidebar() {
   const location = useLocation();
-  const navigate = useNavigate(); // <--- ADD THIS
+  const navigate = useNavigate();
+
+  // 👉 Get user from localStorage
+  const user = JSON.parse(localStorage.getItem("user"));
 
   const handleLogout = async () => {
-    await fetch("http://localhost:5000/auth/logout", {
-      method: "GET",
-      credentials: "include"
-    });
+    // Clear localStorage
+    localStorage.removeItem("user");
+
     navigate("/login");
   };
-  
 
   const navItems = [
     { label: "Dashboard", icon: <LayoutDashboard size={18} />, path: "/dashboard" },
@@ -69,25 +69,24 @@ export default function Sidebar() {
         </nav>
       </div>
 
+      {/* ⭐ Dynamic User Info */}
       <div className="mt-auto">
         <div className="flex items-center gap-3 p-3 rounded-lg border bg-gray-50 mb-3">
-          <div className="w-9 h-9 bg-gray-300 rounded-full flex justify-center items-center font-bold">
-            U
+          <div className="w-9 h-9 bg-green-600 text-white rounded-full flex justify-center items-center font-bold">
+            {user?.name?.charAt(0).toUpperCase() || "U"}
           </div>
           <div>
-            <p className="text-sm font-semibold">User</p>
-            <p className="text-xs text-gray-600">user@university.edu</p>
+            <p className="text-sm font-semibold">{user?.name || "User"}</p>
+            <p className="text-xs text-gray-600">{user?.email || "user@email"}</p>
           </div>
         </div>
 
-        {/* Logout Button */}
         <button
-  onClick={handleLogout}
-  className="w-full flex items-center gap-2 text-red-600 bg-red-100 p-2 rounded-lg"
->
-  <LogOut size={16}/> Logout
-</button>
-
+          onClick={handleLogout}
+          className="w-full flex items-center gap-2 text-red-600 bg-red-100 p-2 rounded-lg"
+        >
+          <LogOut size={16}/> Logout
+        </button>
       </div>
     </aside>
   );

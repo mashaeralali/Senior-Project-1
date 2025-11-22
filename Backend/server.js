@@ -12,7 +12,7 @@ const app = express();
 app.use(
     cors({
       origin: "*",
-      credentials: false, // Disable credentials
+      credentials: false, 
       methods: "GET,POST,PUT,DELETE",
       allowedHeaders: "Content-Type,Authorization",
     })
