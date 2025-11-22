@@ -158,7 +158,7 @@ export default function StudentProfile() {
             )}
           </div>
         ) : (
-          <StudentForm
+            <StudentForm
             formData={formData}
             handleChange={handleChange}
             saveProfile={saveProfile}
@@ -167,6 +167,7 @@ export default function StudentProfile() {
             addSkill={addSkill}
             uploadResume={uploadResume}
             setResumeFile={setResumeFile}
+            resumeFile={resumeFile}  IS
             resumeUploaded={resumeUploaded}
           />
         )}
@@ -185,16 +186,17 @@ export default function StudentProfile() {
               <h2 className="text-xl font-bold mb-4">Edit Profile</h2>
 
               <StudentForm
-                formData={formData}
-                handleChange={handleChange}
-                saveProfile={saveProfile}
-                skillInput={skillInput}
-                setSkillInput={setSkillInput}
-                addSkill={addSkill}
-                uploadResume={uploadResume}
-                setResumeFile={setResumeFile}
-                resumeUploaded={resumeUploaded}
-              />
+  formData={formData}
+  handleChange={handleChange}
+  saveProfile={saveProfile}
+  skillInput={skillInput}
+  setSkillInput={setSkillInput}
+  addSkill={addSkill}
+  uploadResume={uploadResume}
+  setResumeFile={setResumeFile}
+  resumeFile={resumeFile}   
+  resumeUploaded={resumeUploaded}
+/>
             </div>
           </div>
         )}
@@ -213,16 +215,18 @@ function Row({ label, value }) {
 }
 
 function StudentForm({
-  formData,
-  handleChange,
-  saveProfile,
-  skillInput,
-  setSkillInput,
-  addSkill,
-  uploadResume,
-  setResumeFile,
-  resumeUploaded,
-}) {
+    formData,
+    handleChange,
+    saveProfile,
+    skillInput,
+    setSkillInput,
+    addSkill,
+    uploadResume,
+    setResumeFile,
+    resumeFile,      
+    resumeUploaded,
+  }) 
+  {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
@@ -259,26 +263,37 @@ function StudentForm({
       </div>
 
       {/* Resume Upload */}
-      <div className="mt-4 col-span-2">
-        <h3 className="text-sm font-semibold mb-1">Upload Resume</h3>
+      {/* Resume Upload */}
+<div className="mt-4 col-span-2">
+  <label className="text-sm font-semibold">Upload Resume</label>
 
-        <input
-          type="file"
-          onChange={(e) => setResumeFile(e.target.files[0])}
-          className="mb-3"
-        />
+  {/* FILE SELECT */}
+  <label className="mt-2 flex items-center gap-3 border p-3 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+    <Upload size={18} className="text-green-600" />
+    <span>{resumeFile ? resumeFile.name : "Choose Resume (PDF/DOCX)"}</span>
 
-        <button
-          onClick={uploadResume}
-          className="bg-green-600 text-white px-6 py-2 rounded-lg flex items-center gap-2"
-        >
-          <Upload size={18} /> Upload Resume
-        </button>
+    <input
+      type="file"
+      accept=".pdf,.doc,.docx"
+      className="hidden"
+      onChange={(e) => setResumeFile(e.target.files[0])}
+    />
+  </label>
 
-        {resumeUploaded && (
-          <p className="text-green-600 text-sm mt-2">Resume uploaded ✔</p>
-        )}
-      </div>
+  {/* UPLOAD BUTTON */}
+  <button
+    onClick={uploadResume}
+    className="mt-3 bg-green-600 text-white px-6 py-2 rounded-lg"
+  >
+    Upload Resume
+  </button>
+
+  {resumeUploaded && (
+    <p className="text-green-600 text-sm mt-2">
+      Resume uploaded successfully ✔
+    </p>
+  )}
+</div>
 
       <button
         onClick={saveProfile}
