@@ -1,10 +1,18 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  // If user already logged in → skip login page
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      navigate("/dashboard");
+    }
+  }, [navigate]);
 
   const handleLogin = async () => {
     try {
@@ -18,12 +26,8 @@ export default function Login() {
       console.log("Response Data:", data);
 
       if (data.success) {
-        // Store the user
         localStorage.setItem("user", JSON.stringify(data.user));
-
-        // FORCE REDIRECT
-        console.log("Redirecting to dashboard...");
-        navigate("/dashboard");  
+        navigate("/dashboard");
       } else {
         alert(data.message || "Invalid Credentials");
       }
@@ -36,6 +40,7 @@ export default function Login() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 p-6">
       <div className="bg-white p-10 rounded-2xl shadow-xl w-full max-w-md space-y-6">
+        
         <h2 className="text-2xl font-bold text-center">Login</h2>
 
         <input
@@ -57,6 +62,18 @@ export default function Login() {
         >
           Login
         </button>
+
+        {/* SIGNUP LINK */}
+        <p className="text-center text-sm">
+          Don't have an account?{" "}
+          <span
+            className="text-green-600 cursor-pointer font-semibold"
+            onClick={() => navigate("/signup")}
+          >
+            Sign Up
+          </span>
+        </p>
+
       </div>
     </div>
   );
