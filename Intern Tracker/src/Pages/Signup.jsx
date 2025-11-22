@@ -6,26 +6,22 @@ export default function Signup() {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
 
   const handleSubmit = async () => {
-    try {
-      const res = await fetch("http://localhost/InternTracker/signup.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
+    const res = await fetch("http://localhost:5000/auth/signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form),
+      credentials: "include"
+    });
   
-      const data = await res.json().catch(() => null);
-  
-      if (data?.success) {
-        alert("Registered Successfully ✔");
-        navigate("/login");
-      } else {
-        alert(data?.message || "Signup Failed");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Server connection failed");
+    const data = await res.json();
+    if (data.success) {
+      alert("Registered Successfully ✔");
+      navigate("/login");
+    } else {
+      alert(data.message);
     }
   };
+  
   
 
   return (

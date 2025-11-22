@@ -8,23 +8,22 @@ export default function Login() {
   const [password, setPassword] = useState("");
 
   const handleLogin = async () => {
-    try {
-      const res = await axios.post("http://localhost/interntrack-backend/login.php", {
-        email,
-        password
-      });
-
-      if (res.data.success) {
-        alert("Login Successful");
-        navigate("/dashboard");
-      } else {
-        alert(res.data.message || "Invalid credentials");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Error connecting to server");
+    const res = await fetch("http://localhost:5000/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+      credentials: "include"
+    });
+  
+    const data = await res.json();
+    if (data.success) {
+      alert("Login successful");
+      navigate("/dashboard");
+    } else {
+      alert(data.message);
     }
   };
+  
 
   const handleGoogleLogin = () => {
     window.location.href = "http://localhost/interntrack-backend/google-login.php";

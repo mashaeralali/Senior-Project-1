@@ -1,58 +1,40 @@
+require("dotenv").config();
 const express = require("express");
-const session = require("express-session");
-const passport = require("./passport");
+const mongoose = require("mongoose");
 const cors = require("cors");
-const cookieParser = require("cookie-parser");
+const session = require("express-session");
+
+const authRoutes = require("./routes/auth");
 
 const app = express();
 
-
-
-// Must handle preflight OPTIONS for ALL routes
-// app.options("/*", cors());
+// CORS
+app.use(cors({
+  origin: process.env.CLIENT_URL,
+  credentials: true,
+}));
 
 app.use(express.json());
-app.use(cookieParser());
 
+// SESSION
 app.use(
-  session({ secret: "secretkey", resave: false, saveUninitialized: true })
+  session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: { secure: false },
+  })
 );
 
-app.use(passport.initialize());
-app.use(passport.session());
+// MONGO CONNECT
+mongoose.connect(process.env.MONGO_URI)
+.then(() => console.log("MongoDB Connected"))
+.catch((err) => console.log("MongoDB Error:", err));
 
+// ROUTES
+app.use("/auth", authRoutes);
 
-// Google Auth
-app.get("/auth/google", passport.authenticate("google", { scope: ["profile", "email"] }));
-
-app.get(
-  "/auth/google/callback",
-  passport.authenticate("google", { failureRedirect: "/login" }),
-  (req, res) => {
-    res.redirect("http://localhost:5174/dashboard");
-  }
+// START SERVER
+app.listen(process.env.PORT, () =>
+  console.log(`Server running at http://localhost:${process.env.PORT}`)
 );
-app.post("/auth/signup", (req, res) => {
-    console.log("Signup body:", req.body);
-    res.json({ message: "Signup Successful" });
-  });
-  
-// Normal login route
-app.post("/auth/login", (req, res) => {
-  res.send({ success: true });
-});
-
-app.get("/good",(req,res)=>{
-    res.send("Good")
-})
-
-// Logout
-app.get("/auth/logout", (req, res) => {
-  req.logout(() => {
-    req.session.destroy();
-    res.clearCookie("connect.sid");
-    res.json({ message: "Logged out" });
-  });
-});
-
-app.listen(5000, () => console.log("Server running at http://localhost:5000"));

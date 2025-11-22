@@ -17,13 +17,13 @@ export default function Sidebar() {
   const navigate = useNavigate(); // <--- ADD THIS
 
   const handleLogout = async () => {
-    try {
-      await axios.get("http://localhost:5000/auth/logout", { withCredentials: true });
-      navigate("/login"); // redirect to login page
-    } catch (err) {
-      console.log("Logout error:", err);
-    }
+    await fetch("http://localhost:5000/auth/logout", {
+      method: "GET",
+      credentials: "include"
+    });
+    navigate("/login");
   };
+  
 
   const navItems = [
     { label: "Dashboard", icon: <LayoutDashboard size={18} />, path: "/dashboard" },
@@ -82,11 +82,12 @@ export default function Sidebar() {
 
         {/* Logout Button */}
         <button
-          onClick={handleLogout}
-          className="w-full flex items-center gap-2 text-red-600 bg-red-100 hover:bg-red-200 p-2 rounded-lg text-sm font-semibold"
-        >
-          <LogOut size={16} /> Logout
-        </button>
+  onClick={handleLogout}
+  className="w-full flex items-center gap-2 text-red-600 bg-red-100 p-2 rounded-lg"
+>
+  <LogOut size={16}/> Logout
+</button>
+
       </div>
     </aside>
   );
