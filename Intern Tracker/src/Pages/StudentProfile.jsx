@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Sidebar from "../components/Sidebar";
-import { UserRound, Pencil, X } from "lucide-react";
+import { UserRound, Pencil, X, Upload } from "lucide-react";
 
 export default function StudentProfile() {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -8,6 +8,9 @@ export default function StudentProfile() {
 
   const [profile, setProfile] = useState(null);
   const [editOpen, setEditOpen] = useState(false);
+
+  const [resumeFile, setResumeFile] = useState(null);
+  const [resumeUploaded, setResumeUploaded] = useState(false);
 
   const [formData, setFormData] = useState({
     studentId,
@@ -22,15 +25,19 @@ export default function StudentProfile() {
 
   const [skillInput, setSkillInput] = useState("");
 
+  // LOAD PROFILE ON PAGE LOAD
   useEffect(() => {
     const loadProfile = async () => {
       try {
-        const res = await fetch(`https://interntrack-server-sptb.onrender.com/api/student/${studentId}`);
+        const res = await fetch(
+          `https://interntrack-server-sptb.onrender.com/api/student/${studentId}`
+        );
         const data = await res.json();
 
         if (data.success && data.profile) {
           setProfile(data.profile);
           setFormData(data.profile);
+          setResumeUploaded(!!data.profile.resumeFile);
         }
       } catch (err) {
         console.error(err);
@@ -39,24 +46,32 @@ export default function StudentProfile() {
     loadProfile();
   }, [studentId]);
 
-
+  // INPUT HANDLER
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
+  // ADD SKILL
   const addSkill = () => {
     if (skillInput.trim() !== "") {
-      setFormData({ ...formData, skills: [...formData.skills, skillInput] });
+      setFormData({
+        ...formData,
+        skills: [...formData.skills, skillInput],
+      });
       setSkillInput("");
     }
   };
 
+  // SAVE PROFILE (FETCH)
   const saveProfile = async () => {
     try {
-      const res = await fetch("https://interntrack-server-sptb.onrender.com/api/student/save", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
+      const res = await fetch(
+        "https://interntrack-server-sptb.onrender.com/api/student/save",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData),
+        }
+      );
 
       const data = await res.json();
 
@@ -70,6 +85,37 @@ export default function StudentProfile() {
     } catch (err) {
       console.error(err);
       alert("Server unreachable");
+    }
+  };
+
+  // UPLOAD RESUME (FETCH + FORMDATA)
+  const uploadResume = async () => {
+    if (!resumeFile) return alert("Please choose a file");
+
+    const formDataUpload = new FormData();
+    formDataUpload.append("resume", resumeFile);
+    formDataUpload.append("studentId", studentId);
+
+    try {
+      const res = await fetch(
+        "https://interntrack-server-sptb.onrender.com/api/student/uploadResume",
+        {
+          method: "POST",
+          body: formDataUpload,
+        }
+      );
+
+      const result = await res.json();
+
+      if (result.success) {
+        setResumeUploaded(true);
+        alert("Resume uploaded successfully!");
+      } else {
+        alert(result.message || "Upload failed");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Resume upload failed");
     }
   };
 
@@ -103,19 +149,26 @@ export default function StudentProfile() {
             <Row label="Academic Year" value={profile.year} />
             <Row label="GPA" value={profile.gpa} />
             <Row label="Skills" value={(profile.skills || []).join(", ")} />
+
+            <h2 className="text-xl font-bold mt-6 mb-2">Resume</h2>
+            {resumeUploaded ? (
+              <p className="text-green-600 font-semibold">Resume uploaded ✔</p>
+            ) : (
+              <p className="text-gray-500">No resume uploaded</p>
+            )}
           </div>
         ) : (
-          <>
-            <h2 className="text-xl font-bold mb-4">Add Your Student Info</h2>
-            <StudentForm
-              formData={formData}
-              handleChange={handleChange}
-              saveProfile={saveProfile}
-              skillInput={skillInput}
-              setSkillInput={setSkillInput}
-              addSkill={addSkill}
-            />
-          </>
+          <StudentForm
+            formData={formData}
+            handleChange={handleChange}
+            saveProfile={saveProfile}
+            skillInput={skillInput}
+            setSkillInput={setSkillInput}
+            addSkill={addSkill}
+            uploadResume={uploadResume}
+            setResumeFile={setResumeFile}
+            resumeUploaded={resumeUploaded}
+          />
         )}
 
         {/* EDIT MODAL */}
@@ -138,6 +191,9 @@ export default function StudentProfile() {
                 skillInput={skillInput}
                 setSkillInput={setSkillInput}
                 addSkill={addSkill}
+                uploadResume={uploadResume}
+                setResumeFile={setResumeFile}
+                resumeUploaded={resumeUploaded}
               />
             </div>
           </div>
@@ -156,7 +212,17 @@ function Row({ label, value }) {
   );
 }
 
-function StudentForm({ formData, handleChange, saveProfile, skillInput, setSkillInput, addSkill }) {
+function StudentForm({
+  formData,
+  handleChange,
+  saveProfile,
+  skillInput,
+  setSkillInput,
+  addSkill,
+  uploadResume,
+  setResumeFile,
+  resumeUploaded,
+}) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
@@ -192,11 +258,33 @@ function StudentForm({ formData, handleChange, saveProfile, skillInput, setSkill
         </div>
       </div>
 
+      {/* Resume Upload */}
+      <div className="mt-4 col-span-2">
+        <h3 className="text-sm font-semibold mb-1">Upload Resume</h3>
+
+        <input
+          type="file"
+          onChange={(e) => setResumeFile(e.target.files[0])}
+          className="mb-3"
+        />
+
+        <button
+          onClick={uploadResume}
+          className="bg-green-600 text-white px-6 py-2 rounded-lg flex items-center gap-2"
+        >
+          <Upload size={18} /> Upload Resume
+        </button>
+
+        {resumeUploaded && (
+          <p className="text-green-600 text-sm mt-2">Resume uploaded ✔</p>
+        )}
+      </div>
+
       <button
         onClick={saveProfile}
-        className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold mt-4"
+        className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold mt-4 col-span-2"
       >
-        Save Profile
+        Save Changes
       </button>
     </div>
   );

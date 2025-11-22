@@ -1,6 +1,6 @@
-import React from "react";
-import MyProfile from "../Pages/MyProfile";        
+import React from "react";       
 import EmployerProfile from "../Pages/EmployerProfile";
+import StudentProfile from "../Pages/StudentProfile";
 
 export default function ProfileSelector() {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -9,5 +9,5 @@ export default function ProfileSelector() {
     return <EmployerProfile />;
   }
 
-  return <MyProfile />;
+  return <StudentProfile />;
 }

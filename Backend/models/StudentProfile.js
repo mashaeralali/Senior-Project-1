@@ -9,6 +9,7 @@ const StudentProfileSchema = new mongoose.Schema({
   year: String,
   gpa: String,
   skills: [String],
+  resumeUrl: String,   
 });
 
 module.exports = mongoose.model("StudentProfile", StudentProfileSchema);
