@@ -10,6 +10,8 @@ import Login from "./Pages/Login";
 import Signup from "./Pages/Signup";
 import EmployerPortal from "./Pages/EmployerPortal";
 import AdvisorPortal from "./Pages/AdvisorPortal";
+import PdfViewer from "./Pages/PDFViewer";
+import Apply from "./Pages/Apply";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -49,8 +51,14 @@ function App() {
         <Route path="/employer" element={
           <ProtectedRoute><EmployerPortal /></ProtectedRoute>
         }/>
-        <Route path="/advisor" element={
+        {/* <Route path="/advisor" element={
           <ProtectedRoute><AdvisorPortal /></ProtectedRoute>
+        }/> */}
+                <Route path="/viewer" element={
+          <ProtectedRoute><PdfViewer /></ProtectedRoute>
+        }/>
+                <Route path="/apply" element={
+          <ProtectedRoute><Apply /></ProtectedRoute>
         }/>
       </Routes>
     </Router>

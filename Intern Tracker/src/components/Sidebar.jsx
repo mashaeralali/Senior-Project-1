@@ -30,8 +30,8 @@ export default function Sidebar() {
     { label: "Students", icon: <Users size={18} />, path: "/students" },
     { label: "Companies", icon: <Building2 size={18} />, path: "/companies" },
     { label: "Internships", icon: <Briefcase size={18} />, path: "/internships" },
-    { label: "Employer Portal", icon: <Building2 size={18} />, path: "/employer" },
-    { label: "Advisor Portal", icon: <GraduationCap size={18} />, path: "/advisor" },
+    // { label: "Employer Portal", icon: <Building2 size={18} />, path: "/employer" },
+    // { label: "Advisor Portal", icon: <GraduationCap size={18} />, path: "/advisor" },
     { label: "My Profile", icon: <FileText size={18} />, path: "/profile" },
     { label: "Notifications", icon: <Bell size={18} />, path: "/notifications" },
   ];
