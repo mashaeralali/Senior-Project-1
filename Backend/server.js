@@ -5,6 +5,7 @@ const cors = require("cors");
 const session = require("express-session");
 
 const authRoutes = require("./routes/auth");
+const employerRoutes = require("./routes/employer");
 
 const app = express();
 
@@ -39,6 +40,7 @@ mongoose.connect(process.env.MONGO_URI)
 
 // ROUTES
 app.use("/auth", authRoutes);
+app.use("/api/employer", employerRoutes);
 
 // START SERVER
 app.listen(process.env.PORT, () =>

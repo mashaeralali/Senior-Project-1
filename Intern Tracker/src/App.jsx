@@ -45,9 +45,14 @@ function App() {
           <ProtectedRoute><Notifications /></ProtectedRoute>
         }/>
 
-        <Route path="/profile" element={
-          <ProtectedRoute><MyProfile /></ProtectedRoute>
-        }/>
+<Route
+  path="/profile"
+  element={
+    <ProtectedRoute>
+      <ProfileSelector />
+    </ProtectedRoute>
+  }
+/>
         <Route path="/employer" element={
           <ProtectedRoute><EmployerPortal /></ProtectedRoute>
         }/>
